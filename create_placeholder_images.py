@@ -2,6 +2,19 @@
 """
 Create placeholder drink images using PIL
 
+This module generates placeholder images for drinks in the Party Drink Tracking App.
+It creates simple colored rectangles with drink names for use when actual drink
+images are not available.
+
+Features:
+- Creates placeholder images for all drink types
+- Uses PIL (Pillow) for image generation
+- Saves images in the drinks directory
+- Supports customizable colors and sizes
+
+Usage:
+    python create_placeholder_images.py
+
 Copyright (C) 2025 Brighter Sight
 
 This program is free software: you can redistribute it and/or modify
@@ -22,7 +35,17 @@ from PIL import Image, ImageDraw, ImageFont
 import os
 
 def create_placeholder_image(name, size=(200, 200), color=(100, 150, 200)):
-    """Create a placeholder image for a drink"""
+    """
+    Create a placeholder image for a drink with the drink name.
+    
+    Args:
+        name (str): Name of the drink to display on the image.
+        size (tuple): Image dimensions as (width, height). Defaults to (200, 200).
+        color (tuple): RGB color values for the background. Defaults to (100, 150, 200).
+    
+    Returns:
+        PIL.Image: A PIL Image object with the drink name centered on a colored background.
+    """
     img = Image.new('RGB', size, color)
     draw = ImageDraw.Draw(img)
     
@@ -46,7 +69,17 @@ def create_placeholder_image(name, size=(200, 200), color=(100, 150, 200)):
     return img
 
 def main():
-    """Create placeholder images for all drinks"""
+    """
+    Create placeholder images for all drinks in the drink database.
+    
+    Generates placeholder images for all drink types defined in the drinks
+    dictionary. Each drink gets a unique color and the drink name is
+    displayed on the image. Images are saved to the drinks directory.
+    
+    The function creates the drinks directory if it doesn't exist and
+    generates images for: Beer, Wine, Vodka Shot, Whiskey Shot, Rum Shot,
+    Tequila Shot, Gin Shot, Champagne, Cocktail, and Cider.
+    """
     # Ensure drinks directory exists
     os.makedirs('drinks', exist_ok=True)
     

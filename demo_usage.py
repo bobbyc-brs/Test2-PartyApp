@@ -1,7 +1,22 @@
 #!/usr/bin/env python3
 """
 Demonstration script for the Party Drink Tracking App
-Shows how to use the API endpoints programmatically
+
+This module provides a live demonstration of the Party Drink Tracking App
+by simulating a realistic party scenario. It shows how to use the API
+endpoints programmatically and demonstrates the application's capabilities.
+
+Features Demonstrated:
+- Drink registration for multiple guests
+- Real-time party status monitoring
+- BAC calculations and safety analysis
+- Graph data generation
+- API usage examples
+
+Usage:
+    python demo_usage.py
+    
+    Make sure the host server is running on port 4001.
 
 Copyright (C) 2025 Brighter Sight
 
@@ -27,7 +42,23 @@ import time
 HOST_URL = "http://localhost:4001"
 
 def demonstrate_party_scenario():
-    """Demonstrate a realistic party scenario"""
+    """
+    Demonstrate a realistic party scenario with multiple guests and drinks.
+    
+    Simulates a party where guests arrive and consume various alcoholic beverages.
+    Shows real-time updates of drink consumption, BAC calculations, and party
+    statistics. Demonstrates the application's ability to track multiple guests
+    simultaneously and provide safety analysis.
+    
+    The demonstration includes:
+    - Multiple guests arriving at different times
+    - Various drink types being consumed
+    - Real-time BAC calculations
+    - Safety status indicators
+    - Graph data generation
+    
+    Prints detailed party status and BAC analysis throughout the scenario.
+    """
     print("🎉 Party Drink Tracking App - Live Demonstration")
     print("=" * 60)
     
@@ -139,7 +170,19 @@ def demonstrate_party_scenario():
     print("   5. View the interactive BAC graph")
 
 def show_api_usage():
-    """Show how to use the API endpoints"""
+    """
+    Display API usage examples and endpoint documentation.
+    
+    Shows developers how to interact with the Party Drink Tracking App API
+    programmatically. Includes examples for all major endpoints and their
+    expected request/response formats.
+    
+    Covers:
+    - Drink registration endpoint
+    - Data retrieval endpoints
+    - Image serving
+    - Request/response formats
+    """
     print("\n🔌 API Usage Examples:")
     print("=" * 50)
     

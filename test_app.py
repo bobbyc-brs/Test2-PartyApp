@@ -1,7 +1,24 @@
 #!/usr/bin/env python3
 """
 Comprehensive test script for the Party Drink Tracking App
-Tests all API endpoints and functionality
+
+This module provides automated testing for all API endpoints and functionality
+of the Party Drink Tracking App. It tests both the guest and host interfaces,
+API endpoints, drink image serving, and error handling.
+
+Test Coverage:
+- API endpoint functionality (register_drink, guest_drinks, bac_data, bac_graph)
+- Web interface accessibility (guest and host interfaces)
+- Drink image serving
+- Error handling and edge cases
+- BAC calculation accuracy
+
+Usage:
+    python test_app.py
+    
+    Make sure both servers are running:
+    - Guest interface on port 4000
+    - Host interface on port 4001
 
 Copyright (C) 2025 Brighter Sight
 
@@ -29,7 +46,17 @@ GUEST_URL = "http://localhost:4000"
 HOST_URL = "http://localhost:4001"
 
 def test_api_endpoints():
-    """Test all API endpoints"""
+    """
+    Test all API endpoints for functionality and data integrity.
+    
+    Tests include:
+    - GET /api/guest_drinks (initial state and after registration)
+    - POST /api/register_drink (multiple drink registrations)
+    - GET /api/bac_data (BAC calculations)
+    - GET /api/bac_graph (graph data generation)
+    
+    Prints detailed results for each test case.
+    """
     print("🧪 Testing API Endpoints...")
     print("=" * 50)
     
@@ -108,7 +135,16 @@ def test_api_endpoints():
         print(f"   Error: {e}")
 
 def test_web_interfaces():
-    """Test web interface accessibility"""
+    """
+    Test web interface accessibility and content loading.
+    
+    Tests both guest and host interfaces to ensure they:
+    - Return HTTP 200 status codes
+    - Load the correct content (title verification)
+    - Are accessible on their respective ports
+    
+    Prints success/failure status for each interface.
+    """
     print("\n🌐 Testing Web Interfaces...")
     print("=" * 50)
     
@@ -145,7 +181,17 @@ def test_web_interfaces():
         print(f"   ❌ Error accessing host interface: {e}")
 
 def test_drink_images():
-    """Test drink image accessibility"""
+    """
+    Test drink image accessibility and serving.
+    
+    Tests all drink images in the drinks directory to ensure they:
+    - Are accessible via HTTP requests
+    - Return HTTP 200 status codes
+    - Can be served by the Flask application
+    
+    Tests images: beer.jpg, wine.jpg, vodka.jpg, whiskey.jpg, rum.jpg,
+    tequila.jpg, gin.jpg, champagne.jpg, cocktail.jpg, cider.jpg
+    """
     print("\n🖼️  Testing Drink Images...")
     print("=" * 50)
     
@@ -166,7 +212,17 @@ def test_drink_images():
             print(f"   ❌ {image}: Error - {e}")
 
 def test_error_handling():
-    """Test error handling for invalid requests"""
+    """
+    Test error handling for invalid requests and edge cases.
+    
+    Tests include:
+    - Invalid drink registration (non-existent guest/drink)
+    - Non-existent API endpoints (404 error handling)
+    - Malformed requests
+    
+    Verifies that the application handles errors gracefully and returns
+    appropriate HTTP status codes and error messages.
+    """
     print("\n⚠️  Testing Error Handling...")
     print("=" * 50)
     
@@ -196,7 +252,21 @@ def test_error_handling():
         print(f"   Error: {e}")
 
 def main():
-    """Main test function"""
+    """
+    Main test function that orchestrates all test suites.
+    
+    Executes the complete test suite in the following order:
+    1. API endpoint testing
+    2. Web interface testing
+    3. Drink image testing
+    4. Error handling testing
+    
+    Provides a summary of all test results and instructions for
+    manual testing of the application.
+    
+    Raises:
+        Exception: If any test suite fails with an unexpected error.
+    """
     print("🎉 Party Drink Tracking App - Comprehensive Test Suite")
     print("=" * 60)
     print(f"Test started at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")

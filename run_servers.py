@@ -1,6 +1,19 @@
 #!/usr/bin/env python3
 """
-Script to run both guest and host servers
+Script to run both guest and host servers simultaneously
+
+This module provides functionality to run both the guest interface (port 4000)
+and host interface (port 4001) of the Party Drink Tracking App simultaneously
+using subprocess and threading.
+
+Features:
+- Runs both servers in parallel
+- Provides server status monitoring
+- Handles graceful shutdown
+- Cross-platform compatibility
+
+Usage:
+    python run_servers.py
 
 Copyright (C) 2025 Brighter Sight
 
@@ -25,12 +38,23 @@ import threading
 import os
 
 def run_guest_server():
-    """Run guest server on port 4000"""
+    """
+    Run the guest server on port 4000.
+    
+    Starts the Flask application in guest mode, which provides the
+    drink registration interface for party guests.
+    """
     print("Starting Guest Server on port 4000...")
     subprocess.run([sys.executable, "app.py"])
 
 def run_host_server():
-    """Run host server on port 4001"""
+    """
+    Run the host server on port 4001.
+    
+    Starts the Flask application in host mode, which provides the
+    monitoring interface for party hosts to track BAC levels and
+    guest consumption.
+    """
     print("Starting Host Server on port 4001...")
     # Modify the app to run on port 4001
     os.environ['FLASK_PORT'] = '4001'
