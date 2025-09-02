@@ -32,12 +32,22 @@ if [ ! -f "drinks/beer.jpg" ]; then
     python create_placeholder_images.py
 fi
 
+# Get local IP address
+LOCAL_IP=$(python3 -c "
+import socket
+try:
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.connect(('8.8.8.8', 80))
+        print(s.getsockname()[0])
+except:
+    print('localhost')
+")
+
 echo ""
 echo "Starting servers..."
-echo "Guest interface: http://localhost:4000/guest"
-echo "Host interface: http://localhost:4001/host"
+echo "Guest interface: http://$LOCAL_IP:4000/guest"
+echo "Host interface: http://$LOCAL_IP:4001/host"
 echo ""
-echo "To access from other devices, replace 'localhost' with your IP address"
 echo "Press Ctrl+C to stop both servers"
 echo ""
 

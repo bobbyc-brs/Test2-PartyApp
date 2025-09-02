@@ -46,6 +46,7 @@ import os
 import json
 import csv
 import time
+import socket
 from datetime import datetime, timedelta
 from flask import Flask, render_template, request, jsonify, send_from_directory, redirect
 from flask_cors import CORS
@@ -61,6 +62,21 @@ CORS(app)
 DRINKS_DATA = {}
 GUEST_DRINKS = {}
 GUEST_WEIGHTS = {}  # Default weights for BAC calculation
+
+def get_local_ip():
+    """
+    Get the local IP address of the machine.
+    
+    Returns:
+        str: The local IP address, or 'localhost' if unable to determine.
+    """
+    try:
+        # Connect to a remote address to determine local IP
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+    except Exception:
+        return "localhost"
 
 def load_guests():
     """
@@ -191,7 +207,8 @@ def guest_interface():
         Flask template: Renders guest.html with guest list and drink data.
     """
     guests = load_guests()
-    return render_template('guest.html', guests=guests, drinks=DRINKS_DATA)
+    local_ip = get_local_ip()
+    return render_template('guest.html', guests=guests, drinks=DRINKS_DATA, local_ip=local_ip)
 
 @app.route('/host')
 def host_interface():
@@ -202,7 +219,8 @@ def host_interface():
         Flask template: Renders host.html with guest list and drink data.
     """
     guests = load_guests()
-    return render_template('host.html', guests=guests, drinks=DRINKS_DATA)
+    local_ip = get_local_ip()
+    return render_template('host.html', guests=guests, drinks=DRINKS_DATA, local_ip=local_ip)
 
 @app.route('/api/register_drink', methods=['POST'])
 def register_drink():
@@ -372,10 +390,11 @@ if __name__ == '__main__':
         port = int(os.environ['FLASK_PORT'])
     
     interface_type = "Guest" if port == 4000 else "Host"
+    local_ip = get_local_ip()
     
     print(f"Starting Party Drink Tracking App - {interface_type} Interface...")
-    print(f"Guest interface: http://localhost:4000/guest")
-    print(f"Host interface: http://localhost:4001/host")
+    print(f"Guest interface: http://{local_ip}:4000/guest")
+    print(f"Host interface: http://{local_ip}:4001/host")
     print(f"Current server running on port {port}")
     
     app.run(host='0.0.0.0', port=port, debug=True)

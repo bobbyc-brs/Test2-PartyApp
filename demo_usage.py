@@ -37,9 +37,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import requests
 import json
 import time
+import socket
+
+def get_local_ip():
+    """Get the local IP address of the machine."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+    except Exception:
+        return "localhost"
 
 # Base URLs
-HOST_URL = "http://localhost:4001"
+LOCAL_IP = get_local_ip()
+HOST_URL = f"http://{LOCAL_IP}:4001"
 
 def demonstrate_party_scenario():
     """
@@ -163,8 +174,8 @@ def demonstrate_party_scenario():
         print("   ❌ Graph data not available")
     
     print("\n🎯 Next Steps:")
-    print("   1. Open Guest Interface: http://localhost:4000/guest")
-    print("   2. Open Host Interface:  http://localhost:4001/host")
+    print(f"   1. Open Guest Interface: http://{LOCAL_IP}:4000/guest")
+    print(f"   2. Open Host Interface:  http://{LOCAL_IP}:4001/host")
     print("   3. Add more drinks through the guest interface")
     print("   4. Watch real-time updates in the host interface")
     print("   5. View the interactive BAC graph")

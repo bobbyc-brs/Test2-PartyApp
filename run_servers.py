@@ -36,6 +36,16 @@ import sys
 import time
 import threading
 import os
+import socket
+
+def get_local_ip():
+    """Get the local IP address of the machine."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+    except Exception:
+        return "localhost"
 
 def run_guest_server():
     """
@@ -61,11 +71,12 @@ def run_host_server():
     subprocess.run([sys.executable, "app.py"])
 
 if __name__ == "__main__":
+    local_ip = get_local_ip()
     print("Party Drink Tracking App")
     print("========================")
     print("Starting both servers...")
-    print("Guest interface: http://localhost:4000/guest")
-    print("Host interface: http://localhost:4001/host")
+    print(f"Guest interface: http://{local_ip}:4000/guest")
+    print(f"Host interface: http://{local_ip}:4001/host")
     print("\nPress Ctrl+C to stop both servers")
     
     try:
