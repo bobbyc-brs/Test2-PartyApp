@@ -2,6 +2,14 @@
 
 A Flask-based web application for tracking drinks consumed by party guests and calculating Blood Alcohol Content (BAC) in real-time.
 
+**Copyright (C) 2025 Brighter Sight**
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
+
 ## Features
 
 - **Guest Interface** (Port 4000): Easy drink registration for party guests
