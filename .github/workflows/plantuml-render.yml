@@ -1,0 +1,35 @@
+name: Render PlantUML Diagrams
+
+on:
+  push:
+    paths:
+      - '*.md'
+      - '.github/workflows/plantuml-render.yml'
+
+jobs:
+  render-plantuml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Java
+        uses: actions/setup-java@v3
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+      
+      - name: Download PlantUML
+        run: |
+          wget http://sourceforge.net/projects/plantuml/files/plantuml.jar/download -O plantuml.jar
+      
+      - name: Render PlantUML diagrams
+        run: |
+          java -jar plantuml.jar -tsvg -o images/ HLD.md
+      
+      - name: Commit rendered images
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add images/
+          git diff --staged --quiet || git commit -m "Auto-render PlantUML diagrams"
+          git push
