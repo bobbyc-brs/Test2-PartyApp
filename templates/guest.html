@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Party Drink Tracker - Guest</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .guest-selector {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .guest-selector h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .guest-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .guest-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .guest-card:hover {
+            border-color: #ff6b6b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .guest-card.selected {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+        
+        .weight-input {
+            margin-top: 20px;
+        }
+        
+        .weight-input label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .weight-input input {
+            width: 200px;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .drinks-section {
+            padding: 30px;
+        }
+        
+        .drinks-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .drinks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+        
+        .drink-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .drink-card:hover {
+            border-color: #ff6b6b;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .drink-image {
+            width: 80px;
+            height: 80px;
+            background: #f8f9fa;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            color: #666;
+        }
+        
+        .drink-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .drink-details {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .drink-count {
+            background: #ff6b6b;
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            position: absolute;
+            top: -10px;
+            right: -10px;
+        }
+        
+        .status {
+            padding: 20px;
+            background: #e8f5e8;
+            border-left: 4px solid #28a745;
+            margin: 20px 0;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+        
+        .host-link {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .host-link:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <a href="http://localhost:4001/host" class="host-link">Host View</a>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🍻 Party Drink Tracker</h1>
+            <p>Select your name and register your drinks!</p>
+        </div>
+        
+        <div class="guest-selector">
+            <h2>👥 Select Your Name</h2>
+            <div class="guest-grid">
+                {% for guest in guests %}
+                <div class="guest-card" onclick="selectGuest('{{ guest }}')">
+                    {{ guest }}
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="weight-input">
+                <label for="weight">Your Weight (lbs):</label>
+                <input type="number" id="weight" placeholder="150" min="80" max="300">
+            </div>
+        </div>
+        
+        <div class="drinks-section">
+            <h2>🍺 Choose Your Drink</h2>
+            <div class="drinks-grid">
+                {% for drink_name, drink_data in drinks.items() %}
+                <div class="drink-card" onclick="registerDrink('{{ drink_name }}')">
+                    <div class="drink-image">
+                        <img src="/images/{{ drink_data.image_file }}" alt="{{ drink_name }}" 
+                             style="width: 60px; height: 60px; object-fit: cover; border-radius: 50%;" 
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div style="display: none; width: 60px; height: 60px; background: #f8f9fa; border-radius: 50%; align-items: center; justify-content: center; font-size: 1.5em; color: #666;">🍷</div>
+                    </div>
+                    <div class="drink-name">{{ drink_name }}</div>
+                    <div class="drink-details">
+                        {{ drink_data.size_oz }}oz • {{ drink_data.alcohol_percent }}% ABV
+                    </div>
+                    <div class="drink-count" id="count-{{ drink_name }}" style="display: none;">0</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        let selectedGuest = null;
+        let guestDrinks = {};
+        
+        function selectGuest(guest) {
+            selectedGuest = guest;
+            
+            // Update UI
+            document.querySelectorAll('.guest-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            // Load guest's drink count
+            loadGuestDrinks();
+        }
+        
+        function loadGuestDrinks() {
+            if (!selectedGuest) return;
+            
+            fetch('/api/guest_drinks')
+                .then(response => response.json())
+                .then(data => {
+                    guestDrinks = data[selectedGuest] || {};
+                    updateDrinkCounts();
+                });
+        }
+        
+        function updateDrinkCounts() {
+            document.querySelectorAll('.drink-count').forEach(countEl => {
+                const drinkName = countEl.id.replace('count-', '');
+                const count = guestDrinks[drinkName] || 0;
+                
+                if (count > 0) {
+                    countEl.textContent = count;
+                    countEl.style.display = 'flex';
+                } else {
+                    countEl.style.display = 'none';
+                }
+            });
+        }
+        
+        function registerDrink(drinkName) {
+            if (!selectedGuest) {
+                showStatus('Please select your name first!', 'error');
+                return;
+            }
+            
+            const weight = document.getElementById('weight').value || 150;
+            
+            fetch('/api/register_drink', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    guest: selectedGuest,
+                    drink: drinkName,
+                    weight: parseInt(weight)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    guestDrinks[drinkName] = data.count;
+                    updateDrinkCounts();
+                    showStatus(`${drinkName} registered! Total: ${data.count}`, 'success');
+                } else {
+                    showStatus('Error registering drink', 'error');
+                }
+            })
+            .catch(error => {
+                showStatus('Error connecting to server', 'error');
+            });
+        }
+        
+        function showStatus(message, type = 'success') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+            
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Load initial data
+        loadGuestDrinks();
+    </script>
+</body>
+</html>

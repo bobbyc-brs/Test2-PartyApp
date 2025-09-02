@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""
+Party Drink Tracking App
+- Guest interface on port 4000 for drink registration
+- Host interface on port 4001 for monitoring and BAC tracking
+"""
+
+import os
+import json
+import csv
+import time
+from datetime import datetime, timedelta
+from flask import Flask, render_template, request, jsonify, send_from_directory, redirect
+from flask_cors import CORS
+import pandas as pd
+import plotly
+import plotly.graph_objs as go
+import plotly.utils
+
+app = Flask(__name__)
+CORS(app)
+
+# Data storage
+DRINKS_DATA = {}
+GUEST_DRINKS = {}
+GUEST_WEIGHTS = {}  # Default weights for BAC calculation
+
+def load_guests():
+    """Load guest list from file"""
+    try:
+        with open('guest-list', 'r') as f:
+            return [line.strip() for line in f if line.strip()]
+    except FileNotFoundError:
+        return []
+
+def load_drinks():
+    """Load drinks data from CSV"""
+    drinks = {}
+    try:
+        with open('drinks/drink-list.csv', 'r') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                drinks[row['name']] = {
+                    'size_oz': float(row['size_oz']),
+                    'alcohol_percent': float(row['alcohol_percent']),
+                    'image_file': row['image_file']
+                }
+    except FileNotFoundError:
+        # Default drinks if file doesn't exist
+        drinks = {
+            'Beer': {'size_oz': 12, 'alcohol_percent': 5.0, 'image_file': 'beer.jpg'},
+            'Wine': {'size_oz': 5, 'alcohol_percent': 12.0, 'image_file': 'wine.jpg'},
+            'Vodka Shot': {'size_oz': 1.5, 'alcohol_percent': 40.0, 'image_file': 'vodka.jpg'},
+            'Whiskey Shot': {'size_oz': 1.5, 'alcohol_percent': 40.0, 'image_file': 'whiskey.jpg'},
+        }
+    return drinks
+
+def calculate_bac(weight_lbs, drinks_consumed, hours_elapsed):
+    """
+    Calculate Blood Alcohol Content using Widmark formula
+    BAC = (Alcohol consumed in grams / (Body weight in grams × r)) - (β × time)
+    r = 0.68 for men, 0.55 for women (using 0.68 as default)
+    β = 0.015 (average elimination rate)
+    """
+    if weight_lbs <= 0:
+        weight_lbs = 150  # Default weight
+    
+    # Convert weight to grams
+    weight_grams = weight_lbs * 453.592
+    
+    # Calculate total alcohol consumed (in grams)
+    total_alcohol_grams = 0
+    for drink_name, count in drinks_consumed.items():
+        if drink_name in DRINKS_DATA:
+            drink = DRINKS_DATA[drink_name]
+            # Convert oz to ml, then to grams (alcohol density ~0.789 g/ml)
+            alcohol_ml = (drink['size_oz'] * 29.5735) * (drink['alcohol_percent'] / 100)
+            alcohol_grams = alcohol_ml * 0.789
+            total_alcohol_grams += alcohol_grams * count
+    
+    # Widmark formula
+    r = 0.68  # Distribution ratio
+    beta = 0.015  # Elimination rate per hour
+    
+    bac = (total_alcohol_grams / (weight_grams * r)) - (beta * hours_elapsed)
+    return max(0, bac)  # BAC can't be negative
+
+# Load data on startup
+DRINKS_DATA = load_drinks()
+
+@app.route('/')
+def index():
+    """Redirect to guest interface"""
+    return redirect('/guest')
+
+@app.route('/guest')
+def guest_interface():
+    """Guest interface for drink registration"""
+    guests = load_guests()
+    return render_template('guest.html', guests=guests, drinks=DRINKS_DATA)
+
+@app.route('/host')
+def host_interface():
+    """Host interface for monitoring"""
+    guests = load_guests()
+    return render_template('host.html', guests=guests, drinks=DRINKS_DATA)
+
+@app.route('/api/register_drink', methods=['POST'])
+def register_drink():
+    """Register a drink for a guest"""
+    data = request.json
+    guest = data.get('guest')
+    drink = data.get('drink')
+    weight = data.get('weight', 150)  # Default weight
+    
+    if not guest or not drink:
+        return jsonify({'error': 'Guest and drink required'}), 400
+    
+    if guest not in GUEST_DRINKS:
+        GUEST_DRINKS[guest] = {}
+        GUEST_WEIGHTS[guest] = weight
+    
+    if drink not in GUEST_DRINKS[guest]:
+        GUEST_DRINKS[guest][drink] = 0
+    
+    GUEST_DRINKS[guest][drink] += 1
+    
+    return jsonify({'success': True, 'count': GUEST_DRINKS[guest][drink]})
+
+@app.route('/api/guest_drinks')
+def get_guest_drinks():
+    """Get drinks consumed by all guests"""
+    return jsonify(GUEST_DRINKS)
+
+@app.route('/api/bac_data')
+def get_bac_data():
+    """Get BAC data for all guests"""
+    bac_data = {}
+    current_time = datetime.now()
+    
+    for guest, drinks in GUEST_DRINKS.items():
+        # Assume party started 2 hours ago for demo
+        party_start = current_time - timedelta(hours=2)
+        hours_elapsed = (current_time - party_start).total_seconds() / 3600
+        
+        weight = GUEST_WEIGHTS.get(guest, 150)
+        bac = calculate_bac(weight, drinks, hours_elapsed)
+        
+        bac_data[guest] = {
+            'bac': round(bac, 3),
+            'drinks': drinks,
+            'total_drinks': sum(drinks.values()),
+            'weight': weight
+        }
+    
+    return jsonify(bac_data)
+
+@app.route('/api/bac_graph')
+def get_bac_graph():
+    """Generate BAC graph data"""
+    guests = list(GUEST_DRINKS.keys())
+    if not guests:
+        return jsonify({'error': 'No data available'})
+    
+    # Generate time series data (last 4 hours)
+    hours = list(range(0, 5))
+    traces = []
+    
+    for guest in guests:
+        weight = GUEST_WEIGHTS.get(guest, 150)
+        drinks = GUEST_DRINKS.get(guest, {})
+        
+        bac_values = []
+        for hour in hours:
+            bac = calculate_bac(weight, drinks, hour)
+            bac_values.append(bac)
+        
+        trace = go.Scatter(
+            x=hours,
+            y=bac_values,
+            mode='lines+markers',
+            name=guest,
+            line=dict(width=2)
+        )
+        traces.append(trace)
+    
+    layout = go.Layout(
+        title='Blood Alcohol Content Over Time',
+        xaxis=dict(title='Hours Since Party Start'),
+        yaxis=dict(title='BAC (%)'),
+        hovermode='closest'
+    )
+    
+    fig = go.Figure(data=traces, layout=layout)
+    graphJSON = json.dumps(fig, cls=plotly.utils.PlotlyJSONEncoder)
+    
+    return graphJSON
+
+@app.route('/images/<filename>')
+def serve_image(filename):
+    """Serve drink images"""
+    return send_from_directory('drinks', filename)
+
+if __name__ == '__main__':
+    import sys
+    
+    # Create drinks directory if it doesn't exist
+    os.makedirs('drinks', exist_ok=True)
+    
+    # Create templates directory
+    os.makedirs('templates', exist_ok=True)
+    
+    # Create static directory
+    os.makedirs('static', exist_ok=True)
+    
+    # Determine which server to run based on command line or environment
+    port = 4000  # Default to guest interface
+    if len(sys.argv) > 1:
+        port = int(sys.argv[1])
+    elif 'FLASK_PORT' in os.environ:
+        port = int(os.environ['FLASK_PORT'])
+    
+    interface_type = "Guest" if port == 4000 else "Host"
+    
+    print(f"Starting Party Drink Tracking App - {interface_type} Interface...")
+    print(f"Guest interface: http://localhost:4000/guest")
+    print(f"Host interface: http://localhost:4001/host")
+    print(f"Current server running on port {port}")
+    
+    app.run(host='0.0.0.0', port=port, debug=True)

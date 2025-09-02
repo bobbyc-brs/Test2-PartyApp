@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""
+Create placeholder drink images using PIL
+"""
+
+from PIL import Image, ImageDraw, ImageFont
+import os
+
+def create_placeholder_image(name, size=(200, 200), color=(100, 150, 200)):
+    """Create a placeholder image for a drink"""
+    img = Image.new('RGB', size, color)
+    draw = ImageDraw.Draw(img)
+    
+    # Try to use a default font, fallback to basic if not available
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 24)
+    except:
+        font = ImageFont.load_default()
+    
+    # Draw drink name
+    text = name.replace(' ', '\n')
+    bbox = draw.textbbox((0, 0), text, font=font)
+    text_width = bbox[2] - bbox[0]
+    text_height = bbox[3] - bbox[1]
+    
+    x = (size[0] - text_width) // 2
+    y = (size[1] - text_height) // 2
+    
+    draw.text((x, y), text, fill='white', font=font, align='center')
+    
+    return img
+
+def main():
+    """Create placeholder images for all drinks"""
+    # Ensure drinks directory exists
+    os.makedirs('drinks', exist_ok=True)
+    
+    # Drink names and colors
+    drinks = [
+        ('beer.jpg', 'Beer', (255, 193, 7)),
+        ('wine.jpg', 'Wine', (220, 53, 69)),
+        ('vodka.jpg', 'Vodka', (108, 117, 125)),
+        ('whiskey.jpg', 'Whiskey', (139, 69, 19)),
+        ('rum.jpg', 'Rum', (40, 167, 69)),
+        ('tequila.jpg', 'Tequila', (255, 193, 7)),
+        ('gin.jpg', 'Gin', (23, 162, 184)),
+        ('champagne.jpg', 'Champagne', (255, 255, 255)),
+        ('cocktail.jpg', 'Cocktail', (255, 105, 180)),
+        ('cider.jpg', 'Cider', (255, 140, 0)),
+    ]
+    
+    print("Creating placeholder drink images...")
+    
+    for filename, name, color in drinks:
+        img = create_placeholder_image(name, color=color)
+        img.save(f'drinks/{filename}')
+        print(f"Created: drinks/{filename}")
+    
+    print("All placeholder images created!")
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Party Drink Tracker - Host</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .stat-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .guest-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .guest-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .guest-name {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .bac-level {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .bac-safe {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .bac-caution {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .bac-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .drink-summary {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .chart-container {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .chart-container h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            text-align: center;
+        }
+        
+        #bacChart {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .guest-link {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #e74c3c;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .guest-link:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .refresh-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .refresh-btn:hover {
+            background: #2980b9;
+        }
+        
+        .total-stats {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .total-stats h2 {
+            margin-bottom: 10px;
+        }
+        
+        .total-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <a href="http://localhost:4000/guest" class="guest-link">Guest View</a>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🎉 Party Host Dashboard</h1>
+            <p>Monitor your guests' alcohol consumption and safety</p>
+        </div>
+        
+        <div class="total-stats">
+            <h2>Total Drinks Consumed</h2>
+            <div class="total-number" id="totalDrinks">0</div>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>👥 Guest Status</h3>
+                <button class="refresh-btn" onclick="refreshData()">Refresh Data</button>
+                <div class="guest-list" id="guestList">
+                    <p>Loading guest data...</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <h3>🍺 Drink Summary</h3>
+                <div id="drinkSummary">
+                    <p>Loading drink data...</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <h2>📊 Blood Alcohol Content Over Time</h2>
+            <div id="bacChart"></div>
+        </div>
+    </div>
+
+    <script>
+        function getBACLevel(bac) {
+            if (bac < 0.02) return { class: 'bac-safe', text: 'Safe' };
+            if (bac < 0.08) return { class: 'bac-caution', text: 'Caution' };
+            return { class: 'bac-danger', text: 'Danger' };
+        }
+        
+        function refreshData() {
+            loadBACData();
+            loadChart();
+        }
+        
+        function loadBACData() {
+            fetch('/api/bac_data')
+                .then(response => response.json())
+                .then(data => {
+                    updateGuestList(data);
+                    updateDrinkSummary(data);
+                    updateTotalDrinks(data);
+                })
+                .catch(error => {
+                    console.error('Error loading BAC data:', error);
+                });
+        }
+        
+        function updateGuestList(data) {
+            const guestList = document.getElementById('guestList');
+            const guests = Object.keys(data);
+            
+            if (guests.length === 0) {
+                guestList.innerHTML = '<p>No guests have registered drinks yet.</p>';
+                return;
+            }
+            
+            guestList.innerHTML = guests.map(guest => {
+                const guestData = data[guest];
+                const bacLevel = getBACLevel(guestData.bac);
+                
+                return `
+                    <div class="guest-item">
+                        <div>
+                            <div class="guest-name">${guest}</div>
+                            <div class="drink-summary">
+                                ${guestData.total_drinks} drinks • ${guestData.weight} lbs
+                            </div>
+                        </div>
+                        <div class="bac-level ${bacLevel.class}">
+                            ${(guestData.bac * 100).toFixed(1)}% ${bacLevel.text}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function updateDrinkSummary(data) {
+            const drinkSummary = document.getElementById('drinkSummary');
+            const drinkTotals = {};
+            
+            Object.values(data).forEach(guestData => {
+                Object.entries(guestData.drinks).forEach(([drink, count]) => {
+                    drinkTotals[drink] = (drinkTotals[drink] || 0) + count;
+                });
+            });
+            
+            if (Object.keys(drinkTotals).length === 0) {
+                drinkSummary.innerHTML = '<p>No drinks consumed yet.</p>';
+                return;
+            }
+            
+            drinkSummary.innerHTML = Object.entries(drinkTotals)
+                .sort((a, b) => b[1] - a[1])
+                .map(([drink, count]) => `
+                    <div class="guest-item">
+                        <div class="guest-name">${drink}</div>
+                        <div class="bac-level bac-safe">${count}</div>
+                    </div>
+                `).join('');
+        }
+        
+        function updateTotalDrinks(data) {
+            const total = Object.values(data).reduce((sum, guestData) => {
+                return sum + guestData.total_drinks;
+            }, 0);
+            
+            document.getElementById('totalDrinks').textContent = total;
+        }
+        
+        function loadChart() {
+            fetch('/api/bac_graph')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        document.getElementById('bacChart').innerHTML = 
+                            '<p style="text-align: center; color: #666;">No data available for chart</p>';
+                        return;
+                    }
+                    
+                    Plotly.newPlot('bacChart', data.data, data.layout, {
+                        responsive: true,
+                        displayModeBar: true
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading chart:', error);
+                    document.getElementById('bacChart').innerHTML = 
+                        '<p style="text-align: center; color: #666;">Error loading chart</p>';
+                });
+        }
+        
+        // Load data on page load
+        refreshData();
+        
+        // Auto-refresh every 30 seconds
+        setInterval(refreshData, 30000);
+    </script>
+</body>
+</html>
